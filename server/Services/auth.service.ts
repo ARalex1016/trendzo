@@ -121,6 +121,21 @@ export const AuthService = {
     return user;
   },
 
+  async loginAdmin(email: string, password: string) {
+    const user = await UserRepository.getUserByEmail(email);
+
+    if (!user || !user.password) throw new AppError("Invalid credentials", 401);
+
+    if (user.role !== "admin")
+      throw new AppError("Access denied. Admin privileges are required.");
+
+    const isMatch = await comparePassword(password, user.password);
+
+    if (!isMatch) throw new AppError("Invalid credentials", 401);
+
+    return user;
+  },
+
   async resetPassword(userId: Types.ObjectId, newPassword: string) {
     const hashedPassword = await hashPassword(newPassword);
     return UserRepository.updateUser(userId, { password: hashedPassword });

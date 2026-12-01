@@ -70,6 +70,27 @@ export const loginUser = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
+export const loginAdminMobile = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { email, password } = req.body;
+
+    const user = await AuthService.loginAdmin(email, password);
+
+    const token = generateToken(user, res);
+
+    const { password: _, ...userData } = user.toObject();
+
+    res.status(200).json({
+      status: "success",
+      message: "Login successful",
+      data: {
+        user: userData,
+        token,
+      },
+    });
+  },
+);
+
 // Logout
 export const logoutUser = asyncHandler(async (req: Request, res: Response) => {
   clearCookie(res);

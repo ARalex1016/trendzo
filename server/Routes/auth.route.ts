@@ -5,6 +5,7 @@ import {
   registerUser,
   registerAdmin,
   loginUser,
+  loginAdminMobile,
   logoutUser,
   refreshAccessToken,
   verifyEmail,
@@ -33,6 +34,7 @@ const router = Router();
 router.post("/register", validateRequest(registerSchema), registerUser);
 router.post("/register-admin", validateRequest(registerSchema), registerAdmin);
 router.post("/login", validateRequest(loginSchema), loginUser);
+router.post("/login-admin", validateRequest(loginSchema), loginAdminMobile);
 router.post("/refresh-token", refreshAccessToken);
 router.post("/check-auth", protect, checkAuth);
 
