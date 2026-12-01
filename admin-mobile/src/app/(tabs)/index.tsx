@@ -1,12 +1,16 @@
 import { Link, Redirect } from "expo-router";
+import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+import { styled } from "nativewind";
 import { Text, View } from "react-native";
+
+const SafeAreaView = styled(RNSafeAreaView);
 
 export default function Index() {
   return (
-    <View className="mt-24">
-      <Text>Main Screen</Text>
-
-      <Link href="/(auth)/login">Go Back to Login</Link>
-    </View>
+    <SafeAreaView className="flex-1 bg-foreground">
+      <View>
+        <Text>Main Screen</Text>
+      </View>
+    </SafeAreaView>
   );
 }

@@ -46,13 +46,9 @@ const useAuthStore = create<AuthStore>((set) => ({
 
       set({ user: (await response).data.data.user, isAuthenticated: true });
 
-      console.log("Logged in");
-
       return (await response).data.data.user;
     } catch (error: any) {
       console.log(error.message);
-
-      console.log("Logged in Failed!");
 
       set({ user: null, isAuthenticated: false });
 

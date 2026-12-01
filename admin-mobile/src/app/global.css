@@ -8,7 +8,7 @@
   --background: oklch(0.145 0 0);
   --background1: oklch(21.779% 0.00002 271.152);
   --background2: oklch(19.657% 0.01347 26.51);
-  --foreground: oklch(0.985 0 0);
+  --foreground: #fff9e3;
   --card: oklch(0.205 0 0);
   --card1: oklch(0% 0 0);
   --card-foreground: oklch(0.985 0 0);
@@ -17,7 +17,7 @@
   /* --primary: oklch(0.922 0 0); */
   /* --primary-foreground: oklch(0.205 0 0); */
   /* --primary: oklch(41.44% 0.17006 29.223); */
-  --primary: oklch(62.7% 0.265 303.9);
+  --primary: #ab45ff;
   --primary2: oklch(62.3% 0.214 259.815);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(15.434% 0.00002 271.152);
@@ -49,13 +49,6 @@
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-background1: var(--background1);
   --color-background2: var(--background2);
@@ -98,7 +91,4 @@
   /* Spacing */
   --spacing-menu-height: var(--menu-height);
   --spacing-side-spacing: var(--side-spacing);
-
-  /* Break points */
-  --breakpoint-xs: 420px;
 }

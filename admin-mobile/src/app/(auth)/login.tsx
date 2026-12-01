@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 
+import images from "../../../constants/images";
 import useAuthStore from "@/store/useAuthStore";
 import { loginSchema, type UserLoginType } from "@/validations/auth.validation";
 
@@ -53,7 +54,7 @@ export default function LoginScreen() {
     <View className="dark flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           className="flex-1"
@@ -61,28 +62,40 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="mb-10">
-            <Text className="mb-3 text-sm font-semibold uppercase tracking-[3px] text-primary">
-              Trendzo Admin
-            </Text>
+            <View className="mb-3 flex-row items-center gap-3">
+              <Image
+                accessibilityLabel="Trendzo logo"
+                className="h-11 w-11"
+                resizeMode="contain"
+                source={images.logo}
+              />
+              <Text className="text-sm font-semibold uppercase tracking-[3px] text-primary">
+                Trendzo Admin
+              </Text>
+            </View>
+
             <Text className="text-4xl font-bold text-foreground">
               Welcome back
             </Text>
+
             <Text className="mt-3 text-base leading-6 text-muted-foreground">
               Sign in to manage your store.
             </Text>
           </View>
 
           <View className="gap-5">
+            {/* Email Input */}
             <View>
               <Text className="mb-2 text-sm font-medium text-foreground">
                 Email
               </Text>
+
               <TextInput
                 accessibilityLabel="Email"
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect={false}
-                className="rounded-xl border border-input bg-card px-4 py-4 text-base text-card-foreground"
+                className="rounded-xl border border-input bg-card pl-4 pr-4 py-4 text-base text-card-foreground"
                 editable={!isSubmitting}
                 keyboardType="email-address"
                 onChangeText={(value) => {
@@ -98,6 +111,7 @@ export default function LoginScreen() {
               />
             </View>
 
+            {/* Password Input */}
             <View>
               <Text className="mb-2 text-sm font-medium text-foreground">
                 Password
@@ -106,7 +120,7 @@ export default function LoginScreen() {
                 accessibilityLabel="Password"
                 autoCapitalize="none"
                 autoComplete="current-password"
-                className="rounded-xl border border-input bg-card px-4 py-4 text-base text-card-foreground"
+                className="rounded-xl border border-input bg-card pl-4 pr-4 py-4 text-base text-card-foreground"
                 editable={!isSubmitting}
                 onChangeText={(value) => {
                   setPassword(value);
@@ -122,6 +136,7 @@ export default function LoginScreen() {
               />
             </View>
 
+            {/* Error Message */}
             {errorMessage ? (
               <Text
                 accessibilityRole="alert"
@@ -131,6 +146,7 @@ export default function LoginScreen() {
               </Text>
             ) : null}
 
+            {/* Sign In Button */}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{

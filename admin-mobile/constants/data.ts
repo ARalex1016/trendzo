@@ -1,6 +1,20 @@
-// export const tabs: AppTab[] = [
-//   { name: "index", title: "Home", icon: icons.home },
-//   { name: "subscriptions", title: "Subscriptions", icon: icons.wallet },
-//   { name: "insights", title: "Insights", icon: icons.activity },
-//   { name: "settings", title: "Settings", icon: icons.setting },
-// ];
+import {
+  Home,
+  User,
+  Settings,
+  Activity,
+  type LucideIcon,
+} from "lucide-react-native";
+
+interface AppTab {
+  name: string;
+  title: string;
+  icon: LucideIcon;
+}
+
+export const tabs: AppTab[] = [
+  { name: "index", title: "Home", icon: Home },
+  { name: "user", title: "User", icon: User },
+  { name: "activity", title: "Activity", icon: Activity },
+  { name: "settings", title: "Settings", icon: Settings },
+];
