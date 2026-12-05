@@ -16,6 +16,7 @@ import referralRouter from "./referral.route.ts";
 import ledgerRouter from "./ledger.route.ts";
 import withdrawalRouter from "./withdrawal.route.ts";
 import reviewRouter from "./review.route.ts";
+import adminPaymentSettings from "./admin-payment-settings.route.ts";
 
 const router = express.Router();
 
@@ -34,5 +35,6 @@ router.use("/v1/referrals", referralRouter);
 router.use("/v1/ledgers", ledgerRouter);
 router.use("/v1/withdrawals", withdrawalRouter);
 router.use("/v1/reviews", reviewRouter);
+router.use("/v1/admin-payment-settings", adminPaymentSettings);
 
 export default router;

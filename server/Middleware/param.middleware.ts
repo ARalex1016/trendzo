@@ -14,6 +14,10 @@ import Coupon from "../Models/coupon.model.ts";
 import Order from "../Models/order.model.ts";
 import Withdrawal from "../Models/withdraw.model.ts";
 import Review from "../Models/review.model.ts";
+import type { PaymentMethodType } from "../Models/admin-payment-settings.model.ts";
+import { AdminPaymentSettingsService } from "../Services/admin-payment-settings.service.ts";
+import { asyncHandler } from "../Utils/asyncHandler.ts";
+import AppError from "../Utils/AppError.ts";
 
 export const userIdParamHandler = async (
   req: Request,
@@ -423,3 +427,39 @@ export const colorIdParamHandler = async (
     });
   }
 };
+
+export const paymentSettingIdParamHandler = asyncHandler(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { paymentSettingId } = req.params;
+
+    if (!paymentSettingId || !isValidObjectId(paymentSettingId)) {
+      throw new AppError("Invalid payment setting ID", 400);
+    }
+
+    req.targetPaymentSetting =
+      await AdminPaymentSettingsService.getById(paymentSettingId);
+
+    next();
+  },
+);
+
+const paymentMethodTypes: PaymentMethodType[] = ["esewa", "bank_transfer"];
+
+export const paymentSettingTypeParamHandler = asyncHandler(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const type = req.params.type;
+
+    if (!paymentMethodTypes.includes(type as PaymentMethodType)) {
+      throw new AppError("Invalid payment setting type", 400);
+    }
+
+    if (!req.user) throw new AppError("Not authenticated", 401);
+
+    req.targetPaymentSetting = await AdminPaymentSettingsService.getByType(
+      type as PaymentMethodType,
+      req.user.role,
+    );
+
+    next();
+  },
+);

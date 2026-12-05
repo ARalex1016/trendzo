@@ -8,6 +8,7 @@ import type { ICoupon, CouponDocument } from "../Models/coupon.model.ts";
 import type { IOrder } from "../Models/order.model.ts";
 import type { IWithdrawal } from "../Models/withdraw.model.ts";
 import type { IReview } from "../Models/review.model.ts";
+import type { IPaymentMethod as IAdminPaymentSetting } from "../Models/admin-payment-settings.model.ts";
 
 declare global {
   namespace Express {
@@ -23,6 +24,7 @@ declare global {
       targetReview?: IReview;
       targetSize?: ISize;
       targetColor?: IColor;
+      targetPaymentSetting?: IAdminPaymentSetting;
 
       file?: Express.Multer.File;
       files?: Express.Multer.File[];
