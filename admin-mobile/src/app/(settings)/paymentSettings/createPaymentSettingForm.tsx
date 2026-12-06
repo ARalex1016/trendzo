@@ -11,9 +11,14 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { FormProvider, useForm, type FieldPath } from "react-hook-form";
+import {
+  FormProvider,
+  useForm,
+  useWatch,
+  type FieldPath,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, Check, X } from "@/constants/icons";
 
 import usePaymentSettingsStore from "@/store/usePaymentSettingsStore";
 import type { PaymentMethodType } from "@/types/paymentSettings/paymentSettings.types";
@@ -33,10 +38,10 @@ interface CreatePaymentSettingFormProps {
 }
 
 const formSteps = [
-  { label: "Type", fields: ["type"] },
+  { label: "Type", fields: ["type", "displayName", "isEnabled"] },
   {
     label: "Details",
-    fields: ["displayName", "code", "currency", "sortOrder", "isEnabled", "details"],
+    fields: ["code", "currency", "sortOrder", "details"],
   },
   { label: "QR & Review", fields: ["qrCodeAltText", "instructions"] },
 ] satisfies {
@@ -63,8 +68,10 @@ export default function CreatePaymentSettingForm({
   onCreated,
 }: CreatePaymentSettingFormProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [qrImage, setQrImage] =
-    useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [isCurrentStepValid, setIsCurrentStepValid] = useState(false);
+  const [qrImage, setQrImage] = useState<ImagePicker.ImagePickerAsset | null>(
+    null,
+  );
   const createAdminPaymentSetting = usePaymentSettingsStore(
     (state) => state.createAdminPaymentSetting,
   );
@@ -99,6 +106,7 @@ export default function CreatePaymentSettingForm({
     setValue,
     trigger,
   } = methods;
+  const watchedValues = useWatch({ control: methods.control });
 
   useEffect(() => {
     if (!visible) return;
@@ -115,6 +123,19 @@ export default function CreatePaymentSettingForm({
       details: {},
     });
   }, [clearErrors, reset, visible]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    setIsCurrentStepValid(false);
+
+    void trigger(formSteps[currentStepIndex].fields).then((isValid) => {
+      if (isCurrent) setIsCurrentStepValid(isValid);
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [currentStepIndex, trigger, watchedValues]);
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === formSteps.length - 1;
@@ -225,6 +246,7 @@ export default function CreatePaymentSettingForm({
   };
 
   const handlePrimaryAction = () => {
+    if (!isCurrentStepValid || isSubmitting) return;
     if (isLastStep) {
       void handleSubmit(submitPaymentSetting)();
       return;
@@ -266,7 +288,7 @@ export default function CreatePaymentSettingForm({
           onPress={onClose}
         />
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           className="w-full"
           keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
           style={{ height: "88%", maxHeight: "92%" }}
@@ -275,7 +297,10 @@ export default function CreatePaymentSettingForm({
             className="overflow-hidden rounded-t-[36px] border border-[#303034] bg-[#141416]"
             style={{ flex: 1, maxHeight: "100%" }}
           >
-            <SafeAreaView edges={["bottom"]} style={{ flex: 1, maxHeight: "100%" }}>
+            <SafeAreaView
+              edges={["bottom"]}
+              style={{ flex: 1, maxHeight: "100%" }}
+            >
               <View className="px-5 pb-4 pt-3">
                 <View className="mb-6 items-center">
                   <View className="h-1.5 w-12 rounded-full bg-[#55555a]" />
@@ -344,7 +369,8 @@ export default function CreatePaymentSettingForm({
                           QR Code & Review
                         </Text>
                         <Text className="text-base leading-6 text-[#aaa8b1]">
-                          Add an optional QR image and check the details before saving.
+                          Add an optional QR image and check the details before
+                          saving.
                         </Text>
                       </View>
                       <CheckoutOptionsStep
@@ -355,34 +381,72 @@ export default function CreatePaymentSettingForm({
                       />
                       <View className="gap-4 rounded-3xl border border-[#303034] bg-[#1c1c20] p-5">
                         <View className="flex-row items-center gap-4">
-                          <View className={`h-14 w-14 items-center justify-center rounded-2xl ${type === "esewa" ? "bg-[#1d3a2f]" : "bg-[#252c4d]"}`}>
-                            <Text className="text-2xl text-white">{type === "esewa" ? "▣" : "♜"}</Text>
+                          <View
+                            className={`h-14 w-14 items-center justify-center rounded-2xl ${type === "esewa" ? "bg-[#1d3a2f]" : "bg-[#252c4d]"}`}
+                          >
+                            <Text className="text-2xl text-white">
+                              {type === "esewa" ? "▣" : "♜"}
+                            </Text>
                           </View>
                           <View className="flex-1">
                             <Text className="text-lg font-semibold text-white">
                               {methods.getValues("displayName")}
                             </Text>
                             <Text className="text-sm text-[#aaa8b1]">
-                              {type === "esewa" ? "Digital Wallet" : "Bank Payment"}
+                              {type === "esewa"
+                                ? "Digital Wallet"
+                                : "Bank Payment"}
                             </Text>
                           </View>
                         </View>
                         <View className="gap-2 border-t border-[#333338] pt-4">
-                          <Text className="text-sm text-[#aaa8b1]">Currency · {methods.getValues("currency")}</Text>
-                          <Text className="text-sm text-[#aaa8b1]">Code · {methods.getValues("code")}</Text>
-                          <Text className="text-sm text-[#aaa8b1]">Status · {methods.getValues("isEnabled") ? "Enabled" : "Disabled"}</Text>
+                          <Text className="text-sm text-[#aaa8b1]">
+                            Currency · {methods.getValues("currency")}
+                          </Text>
+                          <Text className="text-sm text-[#aaa8b1]">
+                            Code · {methods.getValues("code")}
+                          </Text>
+                          <Text className="text-sm text-[#aaa8b1]">
+                            Status ·{" "}
+                            {methods.getValues("isEnabled")
+                              ? "Enabled"
+                              : "Disabled"}
+                          </Text>
                           {type === "esewa" ? (
                             <>
-                              <ReviewLine label="eSewa ID" value={String(reviewDetails.accountId ?? "")} />
-                              <ReviewLine label="Account name" value={String(reviewDetails.accountName ?? "")} />
-                              <ReviewLine label="Merchant code" value={String(reviewDetails.merchantCode ?? "")} />
+                              <ReviewLine
+                                label="eSewa ID"
+                                value={String(reviewDetails.accountId ?? "")}
+                              />
+                              <ReviewLine
+                                label="Account name"
+                                value={String(reviewDetails.accountName ?? "")}
+                              />
+                              <ReviewLine
+                                label="Merchant code"
+                                value={String(reviewDetails.merchantCode ?? "")}
+                              />
                             </>
                           ) : (
                             <>
-                              <ReviewLine label="Bank name" value={String(reviewDetails.bankName ?? "")} />
-                              <ReviewLine label="Account holder" value={String(reviewDetails.accountName ?? "")} />
-                              <ReviewLine label="Account number" value={String(reviewDetails.accountNumber ?? "")} />
-                              <ReviewLine label="Branch" value={String(reviewDetails.branch ?? "")} />
+                              <ReviewLine
+                                label="Bank name"
+                                value={String(reviewDetails.bankName ?? "")}
+                              />
+                              <ReviewLine
+                                label="Account holder"
+                                value={String(reviewDetails.accountName ?? "")}
+                              />
+                              <ReviewLine
+                                label="Account number"
+                                value={String(
+                                  reviewDetails.accountNumber ?? "",
+                                )}
+                              />
+                              <ReviewLine
+                                label="Branch"
+                                value={String(reviewDetails.branch ?? "")}
+                              />
                             </>
                           )}
                         </View>
@@ -409,24 +473,41 @@ export default function CreatePaymentSettingForm({
                       onPress={handleBack}
                     >
                       <ArrowLeft color="#f6f1ff" size={20} />
-                      <Text className="text-base font-semibold text-white">Back</Text>
+                      <Text className="text-base font-semibold text-white">
+                        Back
+                      </Text>
                     </Pressable>
                   ) : null}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
-                    className={`min-h-14 flex-1 flex-row items-center justify-center gap-3 rounded-2xl bg-[#ad8ff5] px-4 ${isSubmitting ? "opacity-70" : "active:opacity-80"}`}
-                    disabled={isSubmitting}
+                    accessibilityState={{
+                      disabled: isSubmitting || !isCurrentStepValid,
+                      busy: isSubmitting,
+                    }}
+                    className={`min-h-14 flex-1 flex-row items-center justify-center gap-3 rounded-2xl px-4 ${isSubmitting || !isCurrentStepValid ? "bg-[#38363d]" : "bg-[#ad8ff5] active:opacity-80"}`}
+                    disabled={isSubmitting || !isCurrentStepValid}
                     onPress={handlePrimaryAction}
                   >
                     {isSubmitting ? (
                       <ActivityIndicator color="#211b2a" />
                     ) : (
                       <>
-                        <Text className="text-base font-semibold text-[#17131e]">
+                        <Text
+                          className={`text-base font-semibold ${isCurrentStepValid ? "text-[#17131e]" : "text-[#85818d]"}`}
+                        >
                           {isLastStep ? "Create Payment Method" : "Continue"}
                         </Text>
-                        {isLastStep ? <Check color="#17131e" size={20} /> : <ArrowRight color="#17131e" size={20} />}
+                        {isLastStep ? (
+                          <Check
+                            color={isCurrentStepValid ? "#17131e" : "#85818d"}
+                            size={20}
+                          />
+                        ) : (
+                          <ArrowRight
+                            color={isCurrentStepValid ? "#17131e" : "#85818d"}
+                            size={20}
+                          />
+                        )}
                       </>
                     )}
                   </Pressable>

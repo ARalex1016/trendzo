@@ -15,7 +15,7 @@ export default function PaymentSettingTextField({
       <Text className="text-sm font-medium text-foreground">{label}</Text>
       <TextInput
         {...inputProps}
-        className={`min-h-12 rounded-xl border bg-card px-4 py-3 text-base text-card-foreground ${error ? "border-destructive" : "border-input"} ${inputProps.multiline ? "min-h-24" : ""}`}
+        className={`min-h-12 rounded-xl border bg-card pl-4 pr-4 py-3 text-base text-card-foreground ${error ? "border-destructive" : "border-input"} ${inputProps.multiline ? "min-h-24" : ""}`}
         placeholderTextColor="#8b8b91"
       />
       {error ? (

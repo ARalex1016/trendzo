@@ -4,7 +4,7 @@ import {
   Settings,
   Activity,
   type LucideIcon,
-} from "lucide-react-native";
+} from "./icons";
 
 interface AppTab {
   name: string;

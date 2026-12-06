@@ -1,9 +1,10 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Pressable, Text, View } from "react-native";
-import { Landmark, Wallet } from "lucide-react-native";
+import { Pressable, Switch, Text, View } from "react-native";
+import { Landmark, Wallet } from "@/constants/icons";
 
 import type { PaymentMethodType } from "@/types/paymentSettings/paymentSettings.types";
 import type { CreateAdminPaymentSettingInput } from "@/validations/admin-payment-settings.validation";
+import PaymentSettingTextField from "./PaymentSettingTextField";
 
 interface PaymentMethodStepProps {
   onTypeChange: (type: PaymentMethodType) => void;
@@ -61,6 +62,44 @@ export default function PaymentMethodStep({
         />
         {errors.type?.message ? <Text className="text-xs text-destructive">{errors.type.message}</Text> : null}
       </View>
+
+      <Controller
+        control={control}
+        name="displayName"
+        render={({ field }) => (
+          <PaymentSettingTextField
+            autoCapitalize="words"
+            error={errors.displayName?.message}
+            label="Display Name *"
+            onBlur={field.onBlur}
+            onChangeText={field.onChange}
+            placeholder="eSewa"
+            value={field.value ?? ""}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="isEnabled"
+        render={({ field }) => (
+          <View className="flex-row items-center justify-between rounded-2xl border border-[#35353a] bg-[#19191c] px-4 py-4">
+            <View className="flex-1 pr-4">
+              <Text className="text-base font-semibold text-white">Enabled</Text>
+              <Text className="mt-1 text-sm leading-5 text-[#aaa8b1]">
+                Customers can choose this method at checkout.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Payment method enabled"
+              onBlur={field.onBlur}
+              onValueChange={field.onChange}
+              trackColor={{ false: "#52525b", true: "#ad8ff5" }}
+              value={Boolean(field.value)}
+            />
+          </View>
+        )}
+      />
     </View>
   );
 }
