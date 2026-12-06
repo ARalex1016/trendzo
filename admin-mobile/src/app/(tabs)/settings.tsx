@@ -3,7 +3,7 @@ import { Link } from "expo-router";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { styled } from "nativewind";
 
-import { CreditCard } from "lucide-react-native";
+import { CreditCard } from "@/constants/icons";
 
 const SafeAreaView = styled(RNSafeAreaView);
 

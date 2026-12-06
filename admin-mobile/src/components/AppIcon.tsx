@@ -1,4 +1,4 @@
-import { Home, User, Settings, FileText, Download } from "lucide-react-native";
+import { Home, User, Settings, FileText, Download } from "@/constants/icons";
 
 const icons = {
   home: Home,

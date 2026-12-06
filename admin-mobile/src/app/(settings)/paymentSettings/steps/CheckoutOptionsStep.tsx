@@ -1,6 +1,6 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { Image, Pressable, Text, View } from "react-native";
-import { ImageUp } from "lucide-react-native";
+import { ImageUp } from "@/constants/icons";
 import type { ImagePickerAsset } from "expo-image-picker";
 
 import type { CreateAdminPaymentSettingInput } from "@/validations/admin-payment-settings.validation";

@@ -3,11 +3,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image, View } from "react-native";
 import clsx from "clsx";
 import useAuthStore from "@/store/useAuthStore";
-import { tabs } from "../../../constants/data";
-import { LucideIcon } from "lucide-react-native";
+import { tabs } from "@/constants/data";
+import type { LucideIcon } from "@/constants/icons";
 
 // Constants
-import { components, colors } from "../../../constants/theme";
+import { components, colors } from "@/constants/theme";
 
 type TabIconProps = {
   focused: boolean;

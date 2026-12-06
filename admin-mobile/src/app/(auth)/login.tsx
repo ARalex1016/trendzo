@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 
-import images from "../../../constants/images";
+import images from "@/constants/images";
 import useAuthStore from "@/store/useAuthStore";
 import { loginSchema, type UserLoginType } from "@/validations/auth.validation";
 

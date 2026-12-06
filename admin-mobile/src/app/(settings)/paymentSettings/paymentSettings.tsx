@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -7,8 +7,11 @@ import {
   Pressable,
   ScrollView,
   Text,
+  type ViewInstance,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import {
   ArrowLeft,
@@ -21,7 +24,7 @@ import {
   X,
   Landmark,
   Copy,
-} from "lucide-react-native";
+} from "@/constants/icons";
 
 import ScreenWrapper from "@/components/ScreenWrapper";
 import usePaymentSettingsStore from "@/store/usePaymentSettingsStore";
@@ -38,6 +41,9 @@ export default function PaymentSettingsScreen() {
   const loadError = usePaymentSettingsStore((state) => state.loadError);
   const fetchAdminPaymentSettings = usePaymentSettingsStore(
     (state) => state.fetchAdminPaymentSettings,
+  );
+  const removeAdminPaymentSetting = usePaymentSettingsStore(
+    (state) => state.removeAdminPaymentSetting,
   );
 
   const loadSettings = useCallback(() => {
@@ -58,6 +64,17 @@ export default function PaymentSettingsScreen() {
     Alert.alert("Payment method created", `${displayName} is ready to use.`);
   };
 
+  const handleRemove = async (paymentSettingId: string) => {
+    try {
+      await removeAdminPaymentSetting(paymentSettingId);
+    } catch (error: unknown) {
+      Alert.alert(
+        "Unable to remove payment method",
+        error instanceof Error ? error.message : "Please try again.",
+      );
+    }
+  };
+
   return (
     <View className="dark flex-1 bg-[#0f0f10]">
       <ScreenWrapper>
@@ -66,11 +83,13 @@ export default function PaymentSettingsScreen() {
           contentContainerClassName="pb-8"
           showsVerticalScrollIndicator={false}
         >
+          {/* Top Header */}
           <View className="flex-row items-center justify-between border-b border-[#262629] pb-4">
             <View className="flex-row items-center gap-3">
               <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#ad8ff5]">
                 <Text className="text-3xl font-bold text-[#17131e]">Z</Text>
               </View>
+
               <Text className="text-2xl font-extrabold tracking-tight text-white">
                 trendzo<Text className="text-[#ad8ff5]">.</Text>
               </Text>
@@ -82,6 +101,7 @@ export default function PaymentSettingsScreen() {
             </View>
           </View>
 
+          {/* Screen Header */}
           <View className="mt-6 flex-row items-center gap-4">
             <Pressable
               accessibilityLabel="Go back"
@@ -101,16 +121,24 @@ export default function PaymentSettingsScreen() {
             </View>
           </View>
 
+          {/* Status Badge */}
           <View className="mt-7 flex-row rounded-3xl border border-[#443556] bg-[#211b2a] p-4">
             <View className="flex-1 flex-row items-center gap-3 pr-3">
               <View className="h-14 w-14 items-center justify-center rounded-2xl bg-[#35234c]">
                 <CreditCard color="#c4a4ff" size={26} strokeWidth={1.8} />
               </View>
+
               <View className="flex-1">
                 <Text className="text-3xl font-bold leading-9 text-white">
                   {paymentSettings.length}
                 </Text>
-                <Text className="text-base leading-6 text-[#aaa8b1]">
+
+                <Text
+                  adjustsFontSizeToFit
+                  className="text-base leading-6 text-[#aaa8b1]"
+                  minimumFontScale={0.75}
+                  numberOfLines={1}
+                >
                   Total methods
                 </Text>
               </View>
@@ -124,13 +152,19 @@ export default function PaymentSettingsScreen() {
                 <Text className="text-3xl font-bold leading-9 text-white">
                   {activeCount}
                 </Text>
-                <Text className="text-base leading-6 text-[#aaa8b1]">
+                <Text
+                  adjustsFontSizeToFit
+                  className="text-base leading-6 text-[#aaa8b1]"
+                  minimumFontScale={0.75}
+                  numberOfLines={1}
+                >
                   Active methods
                 </Text>
               </View>
             </View>
           </View>
 
+          {/* Add Payment Method Button */}
           <Pressable
             accessibilityRole="button"
             className="mt-4 min-h-16 flex-row items-center justify-center gap-3 rounded-3xl bg-[#ad8ff5] px-5 active:opacity-80"
@@ -148,7 +182,8 @@ export default function PaymentSettingsScreen() {
             </Text>
             <View className="rounded-xl bg-[#1c1c20] px-3 py-2">
               <Text className="text-sm text-[#c8c6cf]">
-                {paymentSettings.length} {paymentSettings.length === 1 ? "method" : "methods"}
+                {paymentSettings.length}{" "}
+                {paymentSettings.length === 1 ? "method" : "methods"}
               </Text>
             </View>
           </View>
@@ -186,6 +221,7 @@ export default function PaymentSettingsScreen() {
               {paymentSettings.map((setting) => (
                 <PaymentMethodCard
                   key={setting._id}
+                  onRemove={handleRemove}
                   onViewQr={setSelectedQr}
                   setting={setting}
                 />
@@ -238,13 +274,40 @@ export default function PaymentSettingsScreen() {
   );
 }
 
+function StatusBadge({ isEnabled }: { isEnabled: boolean }) {
+  return (
+    <View
+      className={`flex-row items-center gap-2 rounded-full px-3 py-2 ${isEnabled ? "bg-[#1c3b30]" : "bg-[#3a292c]"}`}
+    >
+      <View
+        className={`h-2 w-2 rounded-full ${isEnabled ? "bg-[#9ce8bf]" : "bg-[#f29aa4]"}`}
+      />
+      <Text
+        className={`text-sm font-semibold ${isEnabled ? "text-[#9ce8bf]" : "text-[#f29aa4]"}`}
+      >
+        {isEnabled ? "Active" : "Disabled"}
+      </Text>
+    </View>
+  );
+}
+
 function PaymentMethodCard({
   setting,
+  onRemove,
   onViewQr,
 }: {
   setting: IAdminPaymentSetting;
+  onRemove: (paymentSettingId: string) => Promise<void>;
   onViewQr: (url: string) => void;
 }) {
+  const [isOverflowMenuVisible, setIsOverflowMenuVisible] = useState(false);
+  const [overflowMenuPosition, setOverflowMenuPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+  const overflowButtonRef = useRef<ViewInstance>(null);
+  const { width: windowWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isEsewa = setting.type === "esewa";
   const methodTitle = setting.displayName;
   const createdDate = new Date(setting.createdAt).toLocaleDateString("en-GB", {
@@ -252,16 +315,36 @@ function PaymentMethodCard({
     month: "short",
     year: "numeric",
   });
+
   const updatedDate = new Date(setting.updatedAt).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
 
+  const openOverflowMenu = () => {
+    overflowButtonRef.current?.measureInWindow((x, y, width) => {
+      const menuWidth = 160;
+      const menuHeight = 112;
+      const left = Math.max(
+        12,
+        Math.min(x + width - menuWidth, windowWidth - menuWidth - 12),
+      );
+
+      setOverflowMenuPosition({
+        top: Math.max(insets.top + 8, y - menuHeight / 1.5),
+        left,
+      });
+      setIsOverflowMenuVisible(true);
+    });
+  };
+
   return (
     <View className="rounded-[30px] border border-[#303034] bg-[#19191c] p-4">
       <View className="flex-row items-center gap-3">
-        <View className={`h-16 w-16 items-center justify-center rounded-3xl ${isEsewa ? "bg-[#1d3a2f]" : "bg-[#252c4d]"}`}>
+        <View
+          className={`h-16 w-16 items-center justify-center rounded-3xl ${isEsewa ? "bg-[#1d3a2f]" : "bg-[#252c4d]"}`}
+        >
           {isEsewa ? (
             <Wallet color="#89efb0" size={31} strokeWidth={1.8} />
           ) : (
@@ -274,38 +357,40 @@ function PaymentMethodCard({
             {isEsewa ? "Digital Wallet" : "Bank Payment"}
           </Text>
         </View>
-        <View
-          className={`flex-row items-center gap-2 rounded-full px-3 py-2 ${setting.isEnabled ? "bg-[#1c3b30]" : "bg-[#3a292c]"}`}
-        >
-          <View
-            className={`h-2 w-2 rounded-full ${setting.isEnabled ? "bg-[#9ce8bf]" : "bg-[#f29aa4]"}`}
-          />
-          <Text
-            className={`text-sm font-semibold ${setting.isEnabled ? "text-[#9ce8bf]" : "text-[#f29aa4]"}`}
-          >
-            {setting.isEnabled ? "Active" : "Disabled"}
-          </Text>
-        </View>
+        <StatusBadge isEnabled={setting.isEnabled} />
       </View>
 
       <View className="mt-4 flex-row rounded-3xl bg-[#111113] p-4">
         <View className="flex-1 gap-3 pr-3">
-          {setting.type === "esewa" ? (
+          {setting.details ? (
+            setting.type === "esewa" ? (
             <>
               {setting.details.accountId ? (
-                <DetailLine label="eSewa ID" value={setting.details.accountId} />
+                <DetailLine
+                  label="eSewa ID"
+                  value={setting.details.accountId}
+                />
               ) : null}
               {setting.details.accountName ? (
-                <DetailLine label="Account name" value={setting.details.accountName} />
+                <DetailLine
+                  label="Account name"
+                  value={setting.details.accountName}
+                />
               ) : null}
               {setting.details.merchantCode ? (
-                <DetailLine label="Merchant code" value={setting.details.merchantCode} />
+                <DetailLine
+                  label="Merchant code"
+                  value={setting.details.merchantCode}
+                />
               ) : null}
             </>
-          ) : (
+            ) : (
             <>
               <DetailLine label="Bank name" value={setting.details.bankName} />
-              <DetailLine label="Account holder" value={setting.details.accountName} />
+              <DetailLine
+                label="Account holder"
+                value={setting.details.accountName}
+              />
               <View>
                 <Text className="text-sm text-[#aaa8b1]">Account number</Text>
                 <View className="mt-1 flex-row items-center gap-2">
@@ -319,9 +404,17 @@ function PaymentMethodCard({
                 <DetailLine label="Branch" value={setting.details.branch} />
               ) : null}
               {setting.details.swiftCode ? (
-                <DetailLine label="SWIFT code" value={setting.details.swiftCode} />
+                <DetailLine
+                  label="SWIFT code"
+                  value={setting.details.swiftCode}
+                />
               ) : null}
             </>
+            )
+          ) : (
+            <Text className="text-sm text-[#aaa8b1]">
+              Payment details unavailable
+            </Text>
           )}
           <DetailLine label="Currency" value={setting.currency} />
         </View>
@@ -374,15 +467,58 @@ function PaymentMethodCard({
           <Pencil color="#dedde4" size={18} />
           <Text className="text-base font-semibold text-white">Edit</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
-          className="h-12 w-12 items-center justify-center rounded-2xl border border-[#303034]"
-          disabled
-        >
-          <MoreHorizontal color="#dedde4" size={22} />
-        </Pressable>
+        <View ref={overflowButtonRef} collapsable={false}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="More payment method actions"
+            accessibilityState={{ expanded: isOverflowMenuVisible }}
+            className="h-12 w-12 items-center justify-center rounded-2xl border border-[#303034]"
+            onPress={openOverflowMenu}
+          >
+            <MoreHorizontal color="#dedde4" size={22} />
+          </Pressable>
+        </View>
       </View>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setIsOverflowMenuVisible(false)}
+        statusBarTranslucent
+        transparent
+        visible={isOverflowMenuVisible}
+      >
+        <View className="flex-1">
+          <Pressable
+            accessibilityLabel="Dismiss payment method actions"
+            className="absolute inset-0"
+            onPress={() => setIsOverflowMenuVisible(false)}
+          />
+          <View
+            className="absolute w-40 rounded-2xl border border-[#3b3b40] bg-[#25252a] p-2"
+            style={overflowMenuPosition}
+          >
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-12 justify-center rounded-xl pl-4 pr-3 active:bg-[#34343a]"
+              onPress={() => setIsOverflowMenuVisible(false)}
+            >
+              <Text className="text-base text-[#eeeef1]">
+                {setting.isEnabled ? "Disable" : "Enable"}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-12 justify-center rounded-xl pl-4 pr-3 active:bg-[#34343a]"
+              onPress={() => {
+                setIsOverflowMenuVisible(false);
+                void onRemove(setting._id);
+              }}
+            >
+              <Text className="text-base text-[#e8a4ad]">Remove</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

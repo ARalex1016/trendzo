@@ -1,5 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Switch, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { CreateAdminPaymentSettingInput } from "@/validations/admin-payment-settings.validation";
 import PaymentSettingTextField from "./PaymentSettingTextField";
@@ -28,22 +28,6 @@ export default function PaymentDetailsStep() {
           Enter the account details customers will use.
         </Text>
       </View>
-
-      <Controller
-        control={control}
-        name="displayName"
-        render={({ field }) => (
-          <PaymentSettingTextField
-            autoCapitalize="words"
-            error={errors.displayName?.message}
-            label="Display Name *"
-            onBlur={field.onBlur}
-            onChangeText={field.onChange}
-            placeholder={type === "esewa" ? "eSewa" : "Bank Transfer"}
-            value={field.value ?? ""}
-          />
-        )}
-      />
 
       <Controller
         control={control}
@@ -217,27 +201,6 @@ export default function PaymentDetailsStep() {
               )}
             />
           </View>
-        </View>
-        <View className="flex-row items-center justify-between rounded-2xl border border-[#35353a] bg-[#111113] px-4 py-4">
-          <View className="flex-1 pr-4">
-            <Text className="text-base font-semibold text-white">Enabled</Text>
-            <Text className="mt-1 text-sm leading-5 text-[#aaa8b1]">
-              Customers can choose this method at checkout.
-            </Text>
-          </View>
-          <Controller
-            control={control}
-            name="isEnabled"
-            render={({ field }) => (
-              <Switch
-                accessibilityLabel="Payment method enabled"
-                onBlur={field.onBlur}
-                onValueChange={field.onChange}
-                trackColor={{ false: "#52525b", true: "#ad8ff5" }}
-                value={Boolean(field.value)}
-              />
-            )}
-          />
         </View>
       </View>
     </View>
